@@ -1,4 +1,6 @@
-# mcp-uof
+# MCP UOF
+
+[English](README.md)
 
 **UOF (U-Office Force) 一代平台的 MCP Server 實作**
 
@@ -41,24 +43,48 @@ pip install mcp-uof
 uvx --from mcp-uof mcp-uof
 ```
 
-若要使用目前原始碼：
+若要改用目前的原始碼：
 
 ```bash
 git clone https://github.com/asgard-ai-platform/mcp-uof.git
 cd mcp-uof
 uv sync
-cp .env.example .env   # 至少填入 UOF_BASE_URL（帳密非必填）
-
-uv run mcp-uof         # 以 stdio 啟動 MCP Server
+cp .env.example .env
 ```
 
-啟動後在對話中呼叫 `uof_custom_login`，於瀏覽器完成登入即可開始操作。
+設定連線 URL，這是唯一必填的變數：
 
-設定細節見 [docs/configuration.md](docs/configuration.md)。
+```bash
+export UOF_BASE_URL=https://your-uof-domain.com/VirtualPath
+```
 
-### MCP Client 設定（Claude Desktop / VS Code）
+在對話中呼叫 `uof_custom_login` 工具即可登入：它會在你的預設瀏覽器開啟真實的 UOF 登入頁，登入完成後，session 會交回給 server。帳密由本機代理原樣轉送，不會被解析、記錄、儲存或回傳給 AI，也不會寫入設定檔。無人值守（CI）使用的帳密備援方式，請見 [docs/configuration.md](docs/configuration.md)。
 
-完整綁定與身份切換教學見 **[docs/integration.md](docs/integration.md)**。最小範例：
+### 搭配 Claude Code 使用
+
+透過 Claude CLI 新增 server：
+
+```bash
+claude mcp add --transport stdio uof -- mcp-uof
+```
+
+或直接帶入環境變數：
+
+```bash
+claude mcp add --transport stdio uof \
+  -e UOF_BASE_URL=https://your-uof-domain.com/VirtualPath \
+  -- mcp-uof
+```
+
+若已在本機 clone 專案，請透過 `uv` 執行：
+
+```bash
+claude mcp add --transport stdio uof -- uv --directory /absolute/path/to/mcp-uof run mcp-uof
+```
+
+### 搭配 Claude Desktop 使用
+
+加入 `claude_desktop_config.json`：
 
 ```json
 {
@@ -73,7 +99,23 @@ uv run mcp-uof         # 以 stdio 啟動 MCP Server
 }
 ```
 
-範例檔見 [examples/](examples/)。
+或使用本機 checkout：
+
+```json
+{
+  "mcpServers": {
+    "uof": {
+      "command": "uv",
+      "args": ["--directory", "/absolute/path/to/mcp-uof", "run", "mcp-uof"],
+      "env": {
+        "UOF_BASE_URL": "https://your-uof-domain.com/VirtualPath"
+      }
+    }
+  }
+}
+```
+
+更多 client 設定範例請見 [docs/integration.md](docs/integration.md) 與 [examples/](examples/)。
 
 ### 身份模型
 
@@ -84,7 +126,7 @@ uv run mcp-uof         # 以 stdio 啟動 MCP Server
 
 完整說明見 [docs/integration.md](docs/integration.md)。
 
-## MCP Tools 總覽（19 個）
+## 工具（19）
 
 所有 Tool 名稱使用 `uof_custom_` 前綴。
 
@@ -123,7 +165,7 @@ uv run python tests/run.py all       # 兩層依序（缺 .env 時真實層自�
 - [設定](docs/configuration.md) — 環境變數
 - [架構](docs/architecture.md) — Domain 分層、httpx 網頁機制、身份模型
 - [實作設計](docs/design.md) — 每個工具背後怎麼做、認證、新增工具步驟（持續更新）
-- [工具參考](docs/tools.md) — 17 個工具規格、使用情境、能力邊界
+- [工具參考](docs/tools.md) — 完整工具規格、使用情境、能力邊界
 - [測試](docs/testing.md) — 兩層測試法與測試紀律
 
 ## 授權
